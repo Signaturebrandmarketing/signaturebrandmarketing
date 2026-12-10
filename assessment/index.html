@@ -148,7 +148,7 @@ footer{padding:36px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
     <form id="lead" onsubmit="return submitLead(event)">
       <div class="row2"><div class="field"><label>First name</label><input id="l-first" required autocomplete="given-name"></div><div class="field"><label>Last name</label><input id="l-last" required autocomplete="family-name"></div></div>
       <div class="row2"><div class="field"><label>Email</label><input id="l-email" type="email" required autocomplete="email"></div><div class="field"><label>Mobile</label><input id="l-phone" type="tel" autocomplete="tel" placeholder="(863) 555-0100"></div></div>
-      <label class="consent strong"><input type="checkbox" id="l-sms"><span><b>Text me my results.</b> By checking this box you agree to receive text messages from Signature Branding &amp; Marketing at the number above, including your results and follow-up. Message frequency varies; message and data rates may apply. Reply STOP to opt out, HELP for help.</span></label>
+      <label class="consent strong"><input type="checkbox" id="l-sms"><span>Yes, text me about my request, appointments and offers from Signature Branding &amp; Marketing. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent isn't a condition of purchase. <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a> · <a href="/terms/" target="_blank" rel="noopener">Terms</a></span></label>
       <label class="consent"><input type="checkbox" id="l-email-ok"><span>Send me occasional emails from Signature. Unsubscribe any time.</span></label>
       <button class="btn gold" type="submit" id="l-submit" style="width:100%;margin-top:8px">Send my report</button>
       <div class="fine">We don't sell or share your information. Signature Branding &amp; Marketing · Winter Haven, FL · 954-774-0720</div>
@@ -165,7 +165,8 @@ footer{padding:36px 0;border-top:1px solid var(--line);color:var(--dim);font-siz
   <p style="margin-top:26px;font-size:14px;color:var(--dim)">Or just reply to the email. It comes from a person.</p>
 </div></section>
 
-<footer>© 2026 Signature Branding &amp; Marketing · Winter Haven, FL · <a href="../" style="color:var(--dim)">signaturebrandmarketing.com</a></footer>
+<footer>© 2026 Signature Branding &amp; Marketing · Winter Haven, FL · <a href="../" style="color:var(--dim)">signaturebrandmarketing.com</a><div style="text-align:center;font-size:12px;opacity:.75;padding:4px 16px 22px"><a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms</a></div>
+</footer>
 
 <script>
 // ===== CONFIG (set by Ezra after the GHL wiring) =====
@@ -252,6 +253,7 @@ function score(){
   })();
   $('t-book').href=BOOK_URL; go('s-result');
 }
+const SMS_CONSENT_URL="https://stsowpflccehekknumkb.supabase.co/functions/v1/sms-consent";
 async function submitLead(e){
   e.preventDefault(); const btn=$('l-submit'); btn.disabled=true; btn.textContent='Sending…';
   const payload={first_name:$('l-first').value.trim(),last_name:$('l-last').value.trim(),email:$('l-email').value.trim(),phone:$('l-phone').value.trim(),
@@ -263,6 +265,8 @@ async function submitLead(e){
     ref:(window.sigRef&&sigRef())||'',ambassador_tag:(window.sigRef&&sigRef())?'amb-'+sigRef():''};
   if($('l-sms').checked && !payload.phone){ btn.disabled=false; btn.textContent='Send my report'; $('l-phone').focus(); return false; }
   try{ if(SUBMIT_URL){ await fetch(SUBMIT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}); } else { console.log('AR payload',payload); } }catch(err){ console.warn(err); }
+  // SMS opt-in (A2P): recorded only when the box is ticked. Never blocks the report.
+  if($('l-sms').checked){ try{ await fetch(SMS_CONSENT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:payload.phone,email:payload.email,first_name:payload.first_name,last_name:payload.last_name,source_form:'AI Readiness Assessment',source_page:location.href,company:''})}); }catch(err){ console.warn(err); } }
   $('t-name').textContent=payload.first_name; go('s-thanks'); return false;
 }
 </script>

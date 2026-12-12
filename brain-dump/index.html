@@ -143,6 +143,7 @@ footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--fg)}
   </div>
   <div class="cal">
     <iframe src="https://api.leadconnectorhq.com/widget/bookings/brain-dump" scrolling="no" id="Z4dzV4ZkJSEHHYSWTTS8_braindump" title="Choose a time for your Brain Dump with Ken"></iframe>
+    <script>/* Pass name/email/phone (sent after # or ?) on to the calendar so the form is filled in. */(function(){var f=document.querySelector('.cal iframe');if(!f)return;var p=new URLSearchParams((location.hash.indexOf('=')>0?location.hash.slice(1):'')+'&'+location.search.slice(1));var u=new URL(f.src),n=0;p.forEach(function(v,k){if(v&&/^(first_name|last_name|full_name|name|email|phone)$/.test(k)){u.searchParams.set(k,v);n++}});if(n){f.src=u.toString();if(location.hash.indexOf('=')>0)history.replaceState(null,'',location.pathname+location.search)}})();</script>
   </div>
 </div></section>
 

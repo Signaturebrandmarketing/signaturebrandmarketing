@@ -5,6 +5,9 @@
 //     tags the contact amb-<slug> and credits the ambassador on everything they pay for.
 //   - signaturebranding.app and signatureagentos.com: ?ref=, which those checkouts already credit.
 // Links are rewritten on load and again on click, so buttons built later (assessment results) count.
+// Embedded GHL calendars (/15-minutes/, /brain-dump/, /brand-assessment-call/, /authentic/book/,
+// /authentic/assessment/) get the same ref + utm_* on the frame's address (12/17/2026 buyer-journey
+// audit: those pages only passed name/email/phone, so a referred client's booking lost the ambassador).
 (function () {
   var KEY = 'sig_ref', DAYS = 90;
 
@@ -52,6 +55,13 @@
     for (var i = 0; i < links.length; i++) {
       var a = links[i], next = decorate(a.getAttribute('href'));
       if (next !== a.getAttribute('href')) a.setAttribute('href', next);
+    }
+    // Embedded calendars: GHL saves the calendar's own address (with the ref) on the contact.
+    // Only a frame without a ref yet is reloaded, once, keeping the name/email/phone already on it.
+    var frames = document.querySelectorAll('iframe[src]');
+    for (var j = 0; j < frames.length; j++) {
+      var f = frames[j], src = f.getAttribute('src'), nextSrc = decorate(src);
+      if (nextSrc !== src) f.setAttribute('src', nextSrc);
     }
   }
 
